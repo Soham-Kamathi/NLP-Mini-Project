@@ -1,0 +1,12 @@
+streamlit
+pdfplumber
+transformers
+torch
+torchvision
+langchain
+langchain-mistralai
+langchain-huggingface
+langchain-community
+faiss-cpu
+sentence-transformers
+python-dotenv

@@ -1,0 +1,3 @@
+[server]
+# Avoid expensive module-path scanning that causes noisy transformers watcher logs.
+fileWatcherType = "none"

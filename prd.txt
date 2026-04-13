@@ -1,0 +1,78 @@
+Here is a comprehensive Product Requirements Document (PRD) for your mini-project, tailored to your updated consumer-facing workflow and specific technical stack choices.
+
+# Product Requirements Document (PRD): ClearPolicy
+
+## 1. Project Overview
+**Project Name:** ClearPolicy – An Intelligent Policy-to-Plain-English Translator
+**Team Members:** Soham Sandeep Kamathi (D12B-25), Sahil Jethnani (D12B-21)
+**Project Goal:** To design and develop an NLP-powered web application that allows common users to upload complex legal and policy documents (e.g., health insurance, rental agreements) and translates them into easy-to-understand plain English. 
+
+The system will provide an abstractive summary using a dedicated summarization model, highlight critical legal clauses, and offer a conversational interface (powered by Mistral) for users to ask specific questions about their document.
+
+---
+
+## 2. Target Audience & Stakeholders
+* **Primary Users:** Everyday consumers, policyholders, and individuals without a legal background who need to quickly understand contracts, leases, or insurance policies.
+* **Secondary Stakeholders:** Consumer rights advocates and legal aid clinics looking for tools to expedite document review.
+
+---
+
+## 3. Problem Statement & Value Proposition
+**The Problem:** Legal documents and terms & conditions are written in complex legalese, leading to misinterpretation, poor compliance, and consumer exploitation. 
+**The Solution:** ClearPolicy acts as a digital legal assistant that breaks down these documents. By utilizing specialized NLP models for summarization and Generative AI (Mistral) for contextual Q&A, it empowers users to understand their rights, obligations, and constraints instantly.
+
+---
+
+## 4. User Flow & Functional Requirements
+
+### 4.1. User Flow
+1.  **Upload:** The user lands on the Streamlit interface and uploads a PDF or text file of their policy.
+2.  **Processing:** The backend extracts the text and processes it.
+3.  **View Summary:** The UI displays a concise, plain-English summary of the entire document.
+4.  **Review Clauses:** A dedicated section displays extracted critical clauses (e.g., deductibles, termination fees, liability limits).
+5.  **Chat:** The user interacts with a chatbot to ask specific questions about the document.
+
+### 4.2. Functional Requirements
+
+| Feature | Description | Acceptance Criteria |
+| :--- | :--- | :--- |
+| **Document Upload** | Users can upload documents securely via the web UI. | Supports `.pdf` and `.txt` files. Displays a success message upon upload. |
+| **Text Extraction** | System parses the uploaded document into readable text strings. | Accurately extracts text from standard PDFs without losing formatting context. |
+| **Summarization** | System generates an abstractive summary of the document. | Summary is generated using a task-specific NLP model (e.g., BART/Pegasus), not a general LLM. Output is at an 8th-grade reading level. |
+| **Clause Extraction** | System identifies and lists important clauses and hidden conditions. | UI displays a clean list or table of key obligations, constraints, and legal jargon translated to simple terms. |
+| **RAG Chatbot** | Conversational interface for querying the uploaded document. | Chatbot utilizes Mistral to answer questions based *only* on the document context. Cites specific sections when possible. |
+
+---
+
+## 5. Technical Architecture & Tech Stack
+
+### 5.1. Frontend UI
+* **Framework:** **Streamlit**
+* **Purpose:** To build a fast, interactive web interface. Streamlit's native chat elements (`st.chat_message`, `st.chat_input`) will be used for the RAG chatbot interface, while standard components (`st.file_uploader`, `st.expander`) will handle document uploads and summary displays.
+
+### 5.2. NLP & AI Models
+* **Summarization Engine:** **BART** (`facebook/bart-large-cnn`) or **Pegasus** (`google/pegasus-xsum`) via Hugging Face.
+    * *Why:* Dedicated summarization models are lighter, more deterministic, and specifically trained to condense information abstractively, making them more reliable and faster for this specific task than prompting a general LLM.
+* **Conversational LLM & Clause Extraction:** **Mistral** (e.g., Mistral-7B-Instruct).
+    * *Why:* Mistral is highly efficient, has excellent reasoning capabilities, and can be run locally (via Ollama) or accessed cheaply via APIs (Groq, Together AI). It will be used to power the chatbot and extract structured clauses.
+* **Embedding Model:** **SentenceTransformers** (e.g., `all-MiniLM-L6-v2`) for creating vector representations of text chunks.
+
+### 5.3. RAG Pipeline (Retrieval-Augmented Generation)
+* **Orchestration:** **LangChain** or **LlamaIndex** to manage document chunking, vector storage, and prompt chaining.
+* **Vector Database:** **FAISS** or **ChromaDB**. (FAISS is highly recommended for Streamlit apps as it runs seamlessly in-memory).
+* **Text Splitter:** Recursive Character Text Splitter to chunk large policies into manageable pieces for the vector database.
+
+---
+
+## 6. Non-Functional Requirements
+* **Performance:** The summarization and initial clause extraction should complete within 15-20 seconds of document upload. Chat responses should stream in under 3 seconds.
+* **Accuracy (No Hallucinations):** The RAG implementation must use a strict system prompt for Mistral (e.g., *"You are a helpful assistant. Answer the question based ONLY on the provided document context. If the answer is not in the context, state that you do not know."*).
+* **Usability:** The interface must be clutter-free. Complex legal jargon should feature hover-over tooltips or simple explanations.
+
+---
+
+## 7. Out of Scope (Future Enhancements)
+* Legal advice or interpretation beyond text simplification.
+* Support for scanned images or handwritten documents (OCR integration).
+* Multilingual policy translation.
+* User authentication and cloud saving of past summaries.
